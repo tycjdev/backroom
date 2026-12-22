@@ -4,6 +4,8 @@ import { signIn } from "./helpers";
 test("an approver sees a change waiting and opens it", async ({ page }) => {
   await signIn(page, "rafael");
   await page.getByRole("link", { name: /Approvals/ }).click();
+  await expect(page).toHaveURL(/approvals/);
+  await expect(page.getByRole("heading", { level: 1, name: /approval/i })).toBeVisible();
   await expect(page.getByText("Upgrade core switch firmware to 17.12").or(page.getByText("Nothing waiting"))).toBeVisible();
 });
 
