@@ -13,6 +13,10 @@ Self-hosted IT service management for teams of 5 to 500. One place for the servi
 
 It runs as three containers (Postgres, the web app, a background worker) on any machine with Docker.
 
+![The Backroom home page, with sample data](docs/img/home.webp)
+
+![What stops if one network switch fails](docs/img/impact.webp)
+
 ## Try it in five minutes
 
 You need Docker with Compose.
