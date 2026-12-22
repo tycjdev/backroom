@@ -17,6 +17,8 @@ It runs as three containers (Postgres, the web app, a background worker) on any 
 
 ![What stops if one network switch fails](docs/img/impact.webp)
 
+Watch it: [57-second promo](https://youtu.be/zZgxthYCrKo) and [the five-minute walkthrough](https://youtu.be/F2jBn4o_TDM). Written version: [tycj.dev/blog](https://tycj.dev/blog/backroom-it-help-desk-app/).
+
 ## Try it in five minutes
 
 You need Docker with Compose.
