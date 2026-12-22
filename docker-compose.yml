@@ -1,0 +1,51 @@
+# Backroom: one command to run it.
+#   cp .env.example .env   (then set BACKROOM_DB_PASSWORD)
+#   docker compose up -d --build
+# Then open http://localhost:8080 and create the first admin.
+# To try it with a made-up company first:  docker compose run --rm web demo
+name: backroom
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: backroom
+      POSTGRES_USER: backroom
+      POSTGRES_PASSWORD: ${BACKROOM_DB_PASSWORD:?Set BACKROOM_DB_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U backroom -d backroom"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    image: ${BACKROOM_IMAGE:-backroom}:${BACKROOM_VERSION:-local}
+    build: .
+    restart: unless-stopped
+    command: ["web"]
+    env_file: .env
+    environment:
+      BACKROOM_DATABASE_URL: postgresql+psycopg://backroom:${BACKROOM_DB_PASSWORD}@db:5432/backroom
+    ports:
+      - "${BACKROOM_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  worker:
+    image: ${BACKROOM_IMAGE:-backroom}:${BACKROOM_VERSION:-local}
+    build: .
+    restart: unless-stopped
+    command: ["worker"]
+    env_file: .env
+    environment:
+      BACKROOM_DATABASE_URL: postgresql+psycopg://backroom:${BACKROOM_DB_PASSWORD}@db:5432/backroom
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  db-data:

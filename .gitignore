@@ -1,0 +1,12 @@
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.env
+.venv/
+*.egg-info/
+frontend/openapi.json
+test-results/
+playwright-report/
+agent/dist/
+agent/dist/

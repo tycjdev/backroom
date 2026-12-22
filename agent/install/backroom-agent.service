@@ -1,0 +1,22 @@
+[Unit]
+Description=Backroom inventory agent (read-only)
+Documentation=https://github.com/backroom-itsm/backroom
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/backroom-agent run
+Restart=on-failure
+RestartSec=5min
+# The agent only reads. Lock the service down to match.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/etc/backroom-agent
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target

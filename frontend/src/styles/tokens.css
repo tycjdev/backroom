@@ -1,0 +1,113 @@
+/*
+  Backroom design tokens.
+  A quiet, warm-paper palette with one petrol accent. Colour is reserved for meaning:
+  the accent marks what you can act on; red, amber and green mark state.
+*/
+:root {
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* type scale, 4px rhythm */
+  --text-xs: 11.5px;
+  --text-sm: 12.5px;
+  --text-md: 13.5px;
+  --text-lg: 15px;
+  --text-xl: 18px;
+  --text-2xl: 22px;
+  --text-3xl: 28px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 10px;
+
+  --sidebar-w: 232px;
+  --topbar-h: 52px;
+
+  /* light */
+  --paper: #f6f5f1;
+  --surface: #ffffff;
+  --surface-2: #fbfaf7;
+  --sunken: #efede7;
+  --hover: #f0eee8;
+  --line: #e4e1d9;
+  --line-strong: #d3cfc4;
+  --ink: #1c1b18;
+  --ink-2: #4a4740;
+  --muted: #77736a;
+  --faint: #a19d93;
+
+  --accent: #0e6b5c;
+  --accent-hover: #0b5a4d;
+  --accent-ink: #ffffff;
+  --accent-soft: #e3f0ec;
+  --accent-line: #b7d8cf;
+
+  --red: #b4382c;
+  --red-soft: #f8e7e4;
+  --amber: #a96500;
+  --amber-soft: #f9efdc;
+  --green: #2f7a3a;
+  --green-soft: #e5f1e4;
+  --blue: #2c5aa8;
+  --blue-soft: #e6edf8;
+  --violet: #6a4aa0;
+  --violet-soft: #eee8f6;
+
+  --chart-1: #008a72;
+  --chart-2: #b06f1f;
+  --chart-grid: #ebe8e1;
+
+  --focus: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent);
+  --shadow-pop: 0 1px 2px rgb(28 27 24 / 6%), 0 8px 24px rgb(28 27 24 / 10%);
+  --shadow-dialog: 0 2px 6px rgb(28 27 24 / 8%), 0 24px 64px rgb(28 27 24 / 18%);
+  --scrim: rgb(28 27 24 / 32%);
+}
+
+:root[data-theme="dark"] {
+  --paper: #121311;
+  --surface: #191a18;
+  --surface-2: #1d1e1c;
+  --sunken: #0e0f0d;
+  --hover: #232421;
+  --line: #2b2c29;
+  --line-strong: #3a3b37;
+  --ink: #ecebe6;
+  --ink-2: #c9c7bf;
+  --muted: #9a978e;
+  --faint: #6c6a63;
+
+  --accent: #3cc4a6;
+  --accent-hover: #5fd3b9;
+  --accent-ink: #08201b;
+  --accent-soft: #12302a;
+  --accent-line: #1f5247;
+
+  --red: #f07a6c;
+  --red-soft: #3a1c18;
+  --amber: #e6a646;
+  --amber-soft: #36270f;
+  --green: #74c27d;
+  --green-soft: #1a2e1c;
+  --blue: #86a9ea;
+  --blue-soft: #1a2538;
+  --violet: #b59ae6;
+  --violet-soft: #2a2238;
+
+  --chart-1: #2aa88d;
+  --chart-2: #c98a37;
+  --chart-grid: #262724;
+
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 45%);
+  --shadow-dialog: 0 2px 6px rgb(0 0 0 / 40%), 0 24px 64px rgb(0 0 0 / 55%);
+  --scrim: rgb(0 0 0 / 55%);
+}
