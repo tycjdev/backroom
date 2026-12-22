@@ -279,3 +279,9 @@ def test_business_hours_admin(admin):
     h = admin.post(f"{API}/calendar/holidays", json={"day": "2026-12-30", "name": "Rizal Day"})
     assert h.status_code == 201
     assert admin.post(f"{API}/calendar/holidays", json={"day": "2026-12-30", "name": "Again"}).status_code == 409
+
+
+def test_suggestions_split_hyphenated_words(admin):
+    admin.post("/api/v1/kb", json={"title": "Month-end close is slow", "body": "Run it early.", "status": "published"})
+    r = admin.get("/api/v1/kb/suggest", params={"q": "the month-end thing"})
+    assert [a["title"] for a in r.json()] == ["Month-end close is slow"]

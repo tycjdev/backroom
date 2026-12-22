@@ -86,7 +86,7 @@ function Palette({ open, onOpenChange }: { open: boolean; onOpenChange: (v: bool
       <Command className="cmdk" label="Search or jump to" loop filter={(value, search) => (value.toLowerCase().includes(search.trim().toLowerCase()) ? 1 : 0)} onKeyDown={(e) => e.key === "Escape" && onOpenChange(false)}>
         <Command.Input autoFocus value={term} onValueChange={setTerm} placeholder="Search tickets, devices, people and pages" />
         <Command.List>
-          <Command.Empty>{found.isFetching ? "Searching…" : "Nothing matches that."}</Command.Empty>
+          {found.data?.hits.length && term.trim().length > 1 ? null : <Command.Empty>{found.isFetching ? "Searching…" : "Nothing matches that."}</Command.Empty>}
           {term.trim().length > 1 && found.data?.hits.length ? (
             <Command.Group heading="Records" forceMount>
               {found.data.hits.map((h) => (

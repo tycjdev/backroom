@@ -1,6 +1,6 @@
 import { Database, Desktop, HardDrives, Laptop, Printer, Stack, TreeStructure, WifiHigh, type Icon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { get, type Schemas } from "../../api/client";
 import { TYPE_LABEL } from "../../lib/labels";
@@ -88,14 +88,26 @@ export function ImpactGraph({ data, rootId }: { data: Impact; rootId: number }) 
     return { pos, width, height: skips ? height + 22 : height, lane, depths, minDepth: depths[0], maxDepth: depths[depths.length - 1] };
   }, [data, rootId]);
 
+  // Shrink a wide map to fit the page, down to a size that is still readable. Past that it scrolls.
+  const box = useRef<HTMLDivElement>(null);
+  const [room, setRoom] = useState(0);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const seen = new ResizeObserver(() => setRoom(el.clientWidth));
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, []);
+  const zoom = room ? Math.max(0.68, Math.min(1, room / layout.width)) : 1;
+
   return (
     <div className="impact">
       <div className="impact__legend">
         {layout.minDepth < 0 ? <span>It relies on</span> : <span />}
         {layout.maxDepth > 0 ? <span>Affected if it fails</span> : <span />}
       </div>
-      <div className="impact__scroll">
-        <div className="impact__canvas" style={{ width: layout.width, height: layout.height }}>
+      <div className="impact__scroll" ref={box}>
+        <div className="impact__canvas" style={{ width: layout.width, height: layout.height, zoom }}>
           <svg width={layout.width} height={layout.height} className="impact__edges" aria-hidden>
             {data.edges.map((e) => {
               // a relationship reads "source relies on target": draw from the target to what relies on it

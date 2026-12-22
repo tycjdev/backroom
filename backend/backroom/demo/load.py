@@ -833,6 +833,11 @@ class Demo:
             },
         )
         lea.post(f"/problems/{prb['number']}/publish-workaround")
+        for art in self.admin.get("/kb", status="draft")["items"]:
+            if art["title"].startswith("ERP month-end"):
+                full = self.admin.get(f"/kb/{art['id']}")
+                keep = {k: full[k] for k in ("title", "body", "internal")}
+                self.admin.put(f"/kb/{art['id']}", {**keep, "status": "published"})
         p2 = marisol.post(
             "/problems",
             {

@@ -1,5 +1,6 @@
 """Knowledge base, notifications and the email outbox."""
 
+import re
 from datetime import datetime
 from typing import Annotated
 
@@ -127,11 +128,8 @@ def list_articles(
 @router.get("/kb/suggest", response_model=list[ArticleRow])
 def suggest(db: DB, p: CurrentUser, q: str) -> list[dict]:
     """Articles that might answer what someone is typing into a new ticket."""
-    words = [w for w in q.split() if len(w) > 2][:12]
-    if not words:
-        return []
-    terms = ["".join(ch for ch in w if ch.isalnum()) for w in words]
-    terms = [t for t in terms if len(t) > 2]
+    # "month-end" has to look for month and end, the way the articles are indexed, not for "monthend".
+    terms = [w for w in re.findall(r"[^\W_]+", q) if len(w) > 2][:16]
     if not terms:
         return []
     query = func.to_tsquery(literal_column("'english'"), " | ".join(terms))
