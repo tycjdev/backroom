@@ -9,7 +9,7 @@
 ## 1. Get it running
 
 ```sh
-git clone <this repository> backroom && cd backroom
+git clone https://github.com/tycjdev/backroom.git && cd backroom
 cp .env.example .env
 ```
 

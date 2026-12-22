@@ -46,6 +46,13 @@ services:
     depends_on:
       web:
         condition: service_healthy
+    healthcheck:
+      # The worker has no web page to ask, so look at when it last finished a pass.
+      test: ["CMD", "python", "-c", "import os,sys,time; sys.exit(time.time()-os.path.getmtime('/tmp/backroom-worker') > 300)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
 
 volumes:
   db-data:

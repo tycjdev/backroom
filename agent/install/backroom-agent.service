@@ -1,6 +1,6 @@
 [Unit]
 Description=Backroom inventory agent (read-only)
-Documentation=https://github.com/backroom-itsm/backroom
+Documentation=https://github.com/tycjdev/backroom
 After=network-online.target
 Wants=network-online.target
 

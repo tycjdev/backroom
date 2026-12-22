@@ -2,7 +2,9 @@
 
 import logging
 import signal
+import tempfile
 import time
+from pathlib import Path
 
 from backroom import jobs
 from backroom.config import get_settings
@@ -12,6 +14,8 @@ from backroom.tasks import register_all
 
 log = logging.getLogger("backroom.worker")
 _stop = False
+# Touched after every pass that reached the database. The container's health check looks at its age.
+HEARTBEAT = Path(tempfile.gettempdir()) / "backroom-worker"
 
 
 def _graceful(*_):
@@ -37,6 +41,7 @@ def main() -> None:
                     jobs.run_due_schedules(db)
                     last_schedule_check = time.monotonic()
                 worked = jobs.run_one(db)
+            HEARTBEAT.touch()
         except Exception:
             log.exception("worker loop error")
             worked = False

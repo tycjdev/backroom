@@ -1,0 +1,7 @@
+# Scripts run inside Linux, even when this is cloned on Windows.
+* text=auto
+*.sh text eol=lf
+*.service text eol=lf
+*.plist text eol=lf
+Dockerfile text eol=lf
+.env.example text eol=lf

@@ -18,7 +18,7 @@ It runs as three containers (Postgres, the web app, a background worker) on any 
 You need Docker with Compose.
 
 ```sh
-git clone <this repository> backroom && cd backroom
+git clone https://github.com/tycjdev/backroom.git && cd backroom
 cp .env.example .env          # then set BACKROOM_DB_PASSWORD to something long
 docker compose run --rm web demo
 docker compose up -d --build
