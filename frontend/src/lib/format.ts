@@ -35,7 +35,7 @@ export function date(iso: string | null | undefined): string {
   return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }
 
-export function money(value: number | string | null | undefined, currency = "PHP"): string {
+export function money(value: number | string | null | undefined, currency = "USD"): string {
   if (value === null || value === undefined || value === "") return "";
   return new Intl.NumberFormat(undefined, { style: "currency", currency, maximumFractionDigits: 0 }).format(
     Number(value),

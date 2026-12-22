@@ -84,7 +84,7 @@ class Demo:
             },
         )
         a.c.headers["x-csrf-token"] = a.c.cookies.get("backroom_csrf") or ""
-        a.patch("/settings", {"timezone": "Asia/Manila", "currency": "PHP"})
+        a.patch("/settings", {"timezone": "Asia/Manila", "currency": "USD"})
         self.depts = {}
         for n, cc in [
             ("Finance", "FIN-100"),
@@ -151,13 +151,13 @@ class Demo:
         }
         models = {}
         for manu, name, t, months, cost in [
-            ("Lenovo", "ThinkPad T14 Gen 5", "laptop", 36, 68500),
-            ("Apple", "MacBook Air 13 M3", "laptop", 48, 74990),
-            ("Dell", "OptiPlex 7020", "desktop", 48, 42000),
-            ("Dell", "PowerEdge R760", "server", 60, 980000),
-            ("Cisco", "Catalyst 9300-48P", "network", 72, 410000),
-            ("HP", "LaserJet Pro 4003dn", "printer", 60, 28000),
-            ("Samsung", "Galaxy A55", "phone", 30, 22990),
+            ("Lenovo", "ThinkPad T14 Gen 5", "laptop", 36, 1199),
+            ("Apple", "MacBook Air 13 M3", "laptop", 48, 1299),
+            ("Dell", "OptiPlex 7020", "desktop", 48, 749),
+            ("Dell", "PowerEdge R760", "server", 60, 16900),
+            ("Cisco", "Catalyst 9300-48P", "network", 72, 7200),
+            ("HP", "LaserJet Pro 4003dn", "printer", 60, 489),
+            ("Samsung", "Galaxy A55", "phone", 30, 399),
         ]:
             models[name] = a.post(
                 "/models",
@@ -283,7 +283,7 @@ class Demo:
             "per_user",
             "annual",
             15,
-            247500,
+            3960,
             d(-324),
             d(41),
             [*people, "Andrea Lim"],
@@ -295,7 +295,7 @@ class Demo:
             "per_user",
             "monthly",
             5,
-            4400,
+            120,
             d(-265),
             d(24),
             ["Bea Villanueva", "Carmina Ramos"],
@@ -307,7 +307,7 @@ class Demo:
             "per_user",
             "annual",
             5,
-            41500,
+            800,
             d(-200),
             d(165),
             ["Paolo Mendoza", "Jasmine Torres", "Rafael Cruz"],
@@ -319,13 +319,13 @@ class Demo:
             "per_user",
             "annual",
             10,
-            520000,
+            12000,
             d(-346),
             d(19),
             ["Bea Villanueva", "Paolo Mendoza", "Rafael Cruz"],
             dept="Operations",
         )
-        lic("PROTECT Entry", "ESET PROTECT Entry, 2-year", "site", "one_time", None, 96000, d(-569), d(161))
+        lic("PROTECT Entry", "ESET PROTECT Entry, 2-year", "site", "one_time", None, 1680, d(-569), d(161))
         a.post("/alerts/scan")
         self.items = {i["name"]: i for i in a.get("/items", limit=200, include_retired=True)["items"]}
 

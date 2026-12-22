@@ -324,7 +324,7 @@ def test_money_view(admin, setup):
     assert r["by_month"][2]["hardware"] == "60000.00"
     assert r["by_month"][6]["software"] == "1000.00" and r["by_month"][5]["software"] == "0"
     assert r["by_department"][0]["department"] == "Finance"
-    assert r["currency"] == "PHP"
+    assert r["currency"] == "USD"
     assert admin.get("/api/v1/reports/costs", params={"year": 1800}).status_code == 422
 
 

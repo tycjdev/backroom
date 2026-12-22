@@ -100,14 +100,14 @@ def test_health_and_ready(anon):
 
 
 def test_settings(admin, make_user):
-    assert admin.get("/api/v1/settings").json()["currency"] == "PHP"
-    r = admin.patch("/api/v1/settings", json={"currency": "usd", "alert_lead_days": [7, 30, 30]})
-    assert r.json()["currency"] == "USD" and r.json()["alert_lead_days"] == [30, 7]
+    assert admin.get("/api/v1/settings").json()["currency"] == "USD"
+    r = admin.patch("/api/v1/settings", json={"currency": "eur", "alert_lead_days": [7, 30, 30]})
+    assert r.json()["currency"] == "EUR" and r.json()["alert_lead_days"] == [30, 7]
     assert admin.patch("/api/v1/settings", json={"timezone": "Mars/Base"}).status_code == 422
     emp = make_user(["employee"])
     assert emp.patch("/api/v1/settings", json={"currency": "EUR"}).status_code == 403
     audit = admin.get("/api/v1/audit", params={"entity": "settings"}).json()["items"]
-    assert audit[0]["after"]["currency"] == "USD"
+    assert audit[0]["after"]["currency"] == "EUR"
 
 
 def test_session_endpoint_never_401(anon, admin):

@@ -4140,7 +4140,7 @@ export interface components {
             timezone: string;
             /**
              * Currency
-             * @default PHP
+             * @default USD
              */
             currency: string;
             /**

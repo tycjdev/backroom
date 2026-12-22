@@ -38,7 +38,7 @@ export default function Money() {
   const seats = useQuery({ queryKey: ["seat-usage"], queryFn: () => get<Seats>("/reports/seat-usage") });
   const forecast = useQuery({ queryKey: ["refresh-forecast"], queryFn: () => get<Forecast>("/reports/refresh-forecast") });
   const c = costs.data;
-  const cur = c?.currency ?? "PHP";
+  const cur = c?.currency ?? "USD";
   const nextFour = forecast.data?.quarters.slice(0, 4) ?? [];
   const nextYearCost = nextFour.reduce((a, q) => a + Number(q.cost), 0) + Number(forecast.data?.overdue.cost ?? 0);
   const maxQ = Math.max(1, ...(forecast.data?.quarters.map((q) => q.count) ?? [1]), forecast.data?.overdue.count ?? 0);

@@ -115,7 +115,7 @@ export function HBars({
   format?: (v: number) => string;
 }) {
   const max = Math.max(1, ...rows.map((r) => r.value));
-  const show = format ?? ((v: number) => money(v, currency ?? "PHP"));
+  const show = format ?? ((v: number) => money(v, currency ?? "USD"));
   return (
     <div className="hbars">
       {rows.map((r) => (

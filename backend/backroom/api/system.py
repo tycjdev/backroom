@@ -23,7 +23,7 @@ router = APIRouter(tags=["system"])
 DEFAULT_SETTINGS: dict[str, Any] = {
     "org_name": "Backroom",
     "timezone": "Asia/Manila",
-    "currency": "PHP",
+    "currency": "USD",
     "alert_lead_days": [90, 30, 7],
 }
 
@@ -75,7 +75,7 @@ class SetupIn(Schema):
     email: Email
     password: str
     timezone: str = "Asia/Manila"
-    currency: str = Field(default="PHP", min_length=3, max_length=3)
+    currency: str = Field(default="USD", min_length=3, max_length=3)
     starter: bool = Field(default=False, description="Also add a Service Desk group, categories and request forms.")
 
     @field_validator("timezone")

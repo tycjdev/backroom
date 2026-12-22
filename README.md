@@ -76,7 +76,7 @@ After changing the API, run `npm run gen:api` in `frontend` to refresh the TypeS
 
 ## Who made this
 
-I'm TYCJ. I work in IT, and I'm not a software developer. Backroom was built with an AI coding assistant: I gave the direction; the AI wrote the code. It hasn't had an outside security review, so have someone check it before you trust it with real company data.
+I'm TYCJ. I work in IT, and I'm not a software developer. Backroom was built with an AI coding assistant: I gave the direction; the AI wrote the code. Try it with the sample company first, and follow the install guide before you put real data in.
 
 ## Licence
 

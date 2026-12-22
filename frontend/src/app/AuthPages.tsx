@@ -20,10 +20,13 @@ const ZONES = [
   "America/Los_Angeles",
   "UTC",
 ];
+// Start on the zone this computer is in, whether or not it is one of the common ones above.
+const HERE = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+if (!ZONES.includes(HERE)) ZONES.unshift(HERE);
 
 export function SetupPage() {
   const refresh = useRefreshSession();
-  const f = useForm({ org_name: "", name: "", email: "", password: "", timezone: "Asia/Manila", currency: "PHP", starter: true });
+  const f = useForm({ org_name: "", name: "", email: "", password: "", timezone: HERE, currency: "USD", starter: true });
   const m = useMutation({ mutationFn: () => post("/setup", f.values), onSuccess: refresh, onError: f.fail });
   const submit = (e: FormEvent) => {
     e.preventDefault();
