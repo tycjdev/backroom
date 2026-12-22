@@ -32,6 +32,7 @@ class Settings(BaseSettings):
     imap_user: str | None = None
     imap_password: str | None = None
     imap_folder: str = "INBOX"
+    imap_authserv_id: str | None = None  # whose Authentication-Results header to believe; "*" takes the top one
 
     @property
     def cookie_secure(self) -> bool:

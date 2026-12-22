@@ -1,10 +1,15 @@
-import { ArrowRight, Buildings, Key, UserCircle, UsersThree } from "@phosphor-icons/react";
+import { ArrowRight, Desktop, Lifebuoy, Storefront, UsersThree } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { Link } from "react-router";
 import { get, type Page, type Schemas } from "../api/client";
 import { useSession } from "../app/session";
+import { CHANGE_STATUS, RISK, windowText } from "../lib/itil";
+import { daysUntil } from "../lib/labels";
+import { Button } from "../ui";
 import { useQueueCounts } from "./desk/Queue";
 import { PriorityTag, Sla, type TicketRow } from "./desk/parts";
+import { useMyApprovals } from "./itil/Approvals";
 import Portal from "./portal/Portal";
 
 function greeting() {
@@ -25,54 +30,190 @@ function Step({ done, to, title, body, icon }: { done: boolean; to: string; titl
   );
 }
 
+const HIDE = "backroom:setup-done";
+
 function AdminSetup() {
-  const users = useQuery({ queryKey: ["users", "count"], queryFn: () => get<Page<Schemas["UserOut"]>>("/users", { limit: 1 }) });
-  const groups = useQuery({ queryKey: ["groups"], queryFn: () => get<Schemas["GroupOut"][]>("/groups") });
-  const depts = useQuery({ queryKey: ["departments"], queryFn: () => get<Schemas["DepartmentOut"][]>("/departments") });
+  const [hidden, setHidden] = useState(() => localStorage.getItem(HIDE) === "1");
+  const on = !hidden;
+  const users = useQuery({ queryKey: ["users", "count"], enabled: on, queryFn: () => get<Page<Schemas["UserOut"]>>("/users", { limit: 1 }) });
+  const items = useQuery({ queryKey: ["items", "count"], enabled: on, queryFn: () => get<Page<Schemas["CIOut"]>>("/items", { limit: 1 }) });
+  const tickets = useQuery({ queryKey: ["tickets", "count"], enabled: on, queryFn: () => get<Page<TicketRow>>("/tickets", { view: "all", limit: 1 }) });
+  const forms = useQuery({ queryKey: ["catalogue"], enabled: on, queryFn: () => get<Schemas["CatalogueOut"][]>("/catalogue") });
+  if (hidden || !users.data || !items.data || !tickets.data || !forms.data) return null;
+  const steps = [
+    {
+      done: forms.data.length > 0,
+      to: "/admin/catalogue",
+      icon: <Storefront size={18} />,
+      title: "Choose what people can ask for",
+      body: "Request forms, such as a new laptop or access to a folder.",
+    },
+    {
+      done: tickets.data.total > 0,
+      to: "/portal/report",
+      icon: <Lifebuoy size={18} />,
+      title: "Report a test problem",
+      body: "See what your colleagues will see, then answer it from Tickets.",
+    },
+    {
+      done: users.data.total > 1,
+      to: "/admin/people",
+      icon: <UsersThree size={18} />,
+      title: "Add your people",
+      body: "Agents answer tickets. Employees raise them.",
+    },
+    {
+      done: items.data.total > 0,
+      to: "/devices/import",
+      icon: <Desktop size={18} />,
+      title: "Bring in your devices",
+      body: "Import the spreadsheet you already have, or add one by hand.",
+    },
+  ];
+  const left = steps.filter((s) => !s.done).length;
+  if (!left) return null;
   return (
     <section className="panel">
       <div className="panel__head">
-        <h2>Get your team in</h2>
+        <h2 style={{ flex: 1 }}>Get started</h2>
+        <span className="muted num" style={{ fontSize: "var(--text-sm)" }}>
+          {steps.length - left} of {steps.length} done
+        </span>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => {
+            localStorage.setItem(HIDE, "1");
+            setHidden(true);
+          }}
+        >
+          Hide
+        </Button>
       </div>
       <div className="setup-steps">
-        <Step
-          done={(depts.data?.length ?? 0) > 0}
-          to="/admin/departments"
-          icon={<Buildings size={18} />}
-          title="Add departments"
-          body="So spend and devices roll up to cost centres."
-        />
-        <Step
-          done={(users.data?.total ?? 0) > 1}
-          to="/admin/people"
-          icon={<UsersThree size={18} />}
-          title="Add people"
-          body="Agents work the desk; employees raise requests."
-        />
-        <Step
-          done={(groups.data?.length ?? 0) > 0}
-          to="/admin/groups"
-          icon={<UserCircle size={18} />}
-          title="Create assignment groups"
-          body="Service Desk first, then network, servers and end-user computing."
-        />
-        <Step done={false} to="/admin/api-keys" icon={<Key size={18} />} title="Connect a script" body="Optional. Use the API with a personal key." />
+        {steps.map((s) => (
+          <Step key={s.title} {...s} />
+        ))}
       </div>
     </section>
   );
 }
 
+function Waiting() {
+  const q = useMyApprovals();
+  return (
+    <section className="panel">
+      <div className="panel__head">
+        <h2 style={{ flex: 1 }}>Waiting for your approval</h2>
+        <Link to="/approvals" className="panel__link">
+          All approvals
+        </Link>
+      </div>
+      {q.data?.length ? (
+        <ul className="brief">
+          {q.data.slice(0, 4).map(({ change: c }) => (
+            <li key={c.id}>
+              <Link to={`/changes/${c.number}`}>
+                <span className="brief__title">{c.title}</span>
+                <span className="brief__note">
+                  {windowText(c.planned_start, c.planned_end)} · {RISK[c.risk].label}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="panel__body muted">{q.data ? "Nothing is waiting on you." : "Loading…"}</div>
+      )}
+    </section>
+  );
+}
+
+function ComingUp() {
+  const changes = useQuery({
+    queryKey: ["changes", { home: true }],
+    queryFn: () => get<Page<Schemas["ChangeRow"]>>("/changes", { state: "active", limit: 20 }),
+  });
+  const alerts = useQuery({ queryKey: ["alerts", "open"], queryFn: () => get<Schemas["AlertOut"][]>("/alerts", { status: "open" }) });
+  const planned = (changes.data?.items ?? [])
+    .filter((c) => c.planned_start && new Date(c.planned_end ?? c.planned_start).getTime() > Date.now())
+    .sort((a, b) => (a.planned_start ?? "").localeCompare(b.planned_start ?? ""))
+    .slice(0, 4);
+  // What still lies ahead comes first; dates long gone are on the Alerts page.
+  const ahead = (alerts.data ?? []).filter((a) => (daysUntil(a.due_date) ?? -1) >= 0).slice(0, 4);
+  const late = (alerts.data ?? []).filter((a) => (daysUntil(a.due_date) ?? 0) < 0).length;
+  return (
+    <>
+      <section className="panel">
+        <div className="panel__head">
+          <h2 style={{ flex: 1 }}>Planned changes</h2>
+          <Link to="/changes" className="panel__link">
+            Calendar
+          </Link>
+        </div>
+        {planned.length ? (
+          <ul className="brief">
+            {planned.map((c) => (
+              <li key={c.id}>
+                <Link to={`/changes/${c.number}`}>
+                  <span className="brief__title">{c.title}</span>
+                  <span className="brief__note">
+                    {windowText(c.planned_start, c.planned_end)} · {CHANGE_STATUS[c.status].label}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="panel__body muted">No changes planned.</div>
+        )}
+      </section>
+      <section className="panel">
+        <div className="panel__head">
+          <h2 style={{ flex: 1 }}>Warranties and renewals</h2>
+          <Link to="/alerts" className="panel__link">
+            All alerts
+          </Link>
+        </div>
+        {ahead.length ? (
+          <ul className="brief">
+            {ahead.map((a) => (
+              <li key={a.id}>
+                <Link to={a.ci ? `/items/${a.ci.id}` : a.licence ? `/licences/${a.licence.id}` : "/alerts"}>
+                  <span className="brief__title">{a.message}</span>
+                  <span className="brief__note">{daysUntil(a.due_date) === 0 ? "today" : `in ${daysUntil(a.due_date)} days`}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="panel__body muted">Nothing coming up.</div>
+        )}
+        {late ? (
+          <Link to="/alerts" className="brief__late">
+            {late} already past {late === 1 ? "its" : "their"} date
+          </Link>
+        ) : null}
+      </section>
+    </>
+  );
+}
+
 function DeskSummary() {
+  const { me } = useSession();
   const counts = useQueueCounts();
+  // With no tickets of your own, the most urgent ones across the desk are the useful thing to see.
+  const reader = !me.roles.includes("agent");
+  const view = reader || counts.data?.mine === 0 ? "open" : "mine";
   const next = useQuery({
-    queryKey: ["tickets", { view: "mine", home: true }],
-    queryFn: () => get<Page<TicketRow>>("/tickets", { view: "mine", limit: 5 }),
+    queryKey: ["tickets", { view, home: true }],
+    queryFn: () => get<Page<TicketRow>>("/tickets", { view, limit: 8 }),
   });
   const c = counts.data;
   const tiles: [string, string, number | undefined, string][] = [
-    ["mine", "Assigned to you", c?.mine, ""],
-    ["unassigned", "Unassigned in your groups", c?.unassigned, ""],
-    ["breaching", "At risk", c?.breaching, c?.breaching ? "is-hot" : ""],
+    reader ? ["open", "Open now", c?.open, ""] : ["mine", "Assigned to you", c?.mine, ""],
+    ["unassigned", "Nobody has it yet", c?.unassigned, ""],
+    ["breaching", "Late or nearly late", c?.breaching, c?.breaching ? "is-hot" : ""],
     ["waiting", "Waiting on someone", c?.waiting, ""],
   ];
   return (
@@ -87,14 +228,13 @@ function DeskSummary() {
       </div>
       <section className="panel">
         <div className="panel__head">
-          <h2>Up next for you</h2>
-          <div className="spacer" />
-          <Link to="/desk" className="muted" style={{ fontSize: "var(--text-sm)" }}>
+          <h2 style={{ flex: 1 }}>{view === "open" ? "Most urgent" : "Up next for you"}</h2>
+          <Link to={`/desk?view=${view}`} className="panel__link">
             Open the desk
           </Link>
         </div>
         {next.data && !next.data.items.length ? (
-          <div className="panel__body muted">Nothing assigned to you. Check Unassigned for something to pick up.</div>
+          <div className="panel__body muted">No open tickets.</div>
         ) : (
           <ul className="up-next">
             {next.data?.items.map((t) => (
@@ -118,7 +258,7 @@ export default function Home() {
   const { me, can } = useSession();
   if (!can("agent", "approver", "auditor")) return <Portal />;
   return (
-    <div className="page page--narrow">
+    <div className="page">
       <header className="page-head">
         <div className="page-head__text">
           <div className="page-head__eyebrow">
@@ -129,9 +269,15 @@ export default function Home() {
           </h1>
         </div>
       </header>
-      <div className="stack" style={{ gap: 20 }}>
-        {can("agent", "auditor") ? <DeskSummary /> : null}
-        {can("admin") ? <AdminSetup /> : null}
+      <div className="home">
+        <div className="home__main">
+          {can("admin") ? <AdminSetup /> : null}
+          {me.roles.includes("approver") ? <Waiting /> : null}
+          {can("agent", "auditor") ? <DeskSummary /> : null}
+        </div>
+        <aside className="home__side">
+          <ComingUp />
+        </aside>
       </div>
     </div>
   );

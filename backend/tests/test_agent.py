@@ -6,7 +6,7 @@ API = "/api/v1"
 def inv(**kw):
     base = {
         "agent_version": "0.5.0",
-        "hostname": "HAL-LT-0042",
+        "hostname": "TYC-LT-0042",
         "os": {"family": "windows", "name": "Microsoft Windows 11 Pro", "version": "10.0.22631"},
         "hardware": {
             "manufacturer": "LENOVO",
@@ -48,7 +48,7 @@ def test_enrol_creates_device_and_software(admin, anon, token):
     body = r.json()
     assert body["agent_key"].startswith("bka_") and body["report_every_seconds"] == 86400
     item = admin.get(f"{API}/items/{body['item_id']}").json()
-    assert item["ci_type"] == "laptop" and item["serial"] == "PF3ABCDE" and item["hostname"] == "HAL-LT-0042"
+    assert item["ci_type"] == "laptop" and item["serial"] == "PF3ABCDE" and item["hostname"] == "TYC-LT-0042"
     sw = admin.get(f"{API}/items/{body['item_id']}/software").json()
     assert [s["name"] for s in sw] == ["Adobe Acrobat (64-bit)", "Google Chrome", "Microsoft 365 Apps for business"]
     # the token is shown once and never listed again
@@ -57,7 +57,7 @@ def test_enrol_creates_device_and_software(admin, anon, token):
 
 
 def test_enrol_matches_existing_record_by_serial(admin, anon, token):
-    existing = admin.post(f"{API}/items", json={"ci_type": "laptop", "tag": "HAL-LT-0042", "serial": "pf3abcde"}).json()
+    existing = admin.post(f"{API}/items", json={"ci_type": "laptop", "tag": "TYC-LT-0042", "serial": "pf3abcde"}).json()
     body = _enrol(anon, token, hostname="BEA-LAPTOP").json()
     assert body["item_id"] == existing["id"]
     # junk firmware serials don't match anything
@@ -143,3 +143,13 @@ def test_software_and_compliance(admin, anon, token):
     assert len(devs) == 2
     s = admin.get(f"{API}/agents/summary").json()
     assert s["agents"] == 2 and s["by_os"] == {"windows": 2}
+
+
+def test_checksums_download(anon, tmp_path, monkeypatch):
+    from backroom.config import get_settings
+
+    (tmp_path / "backroom-agent-SHA256SUMS").write_text("abc  backroom-agent-linux-amd64\n")
+    (tmp_path / "secrets.txt").write_text("no")
+    monkeypatch.setattr(get_settings(), "agent_dir", str(tmp_path))
+    assert anon.get(f"{API}/agent/downloads/backroom-agent-SHA256SUMS").status_code == 200
+    assert anon.get(f"{API}/agent/downloads/secrets.txt").status_code == 404

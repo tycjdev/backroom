@@ -113,7 +113,7 @@ export default function Software() {
             {dq ? "Try part of the name." : <>Install the agent on a few computers from <Link to="/agents">Agents</Link>.</>}
           </Empty>
         ) : (
-          <table className="table">
+          <div className="table-wrap"><table className="table">
             <thead>
               <tr>
                 <th>App</th>
@@ -150,7 +150,7 @@ export default function Software() {
                 ))}
               </tbody>
             )}
-          </table>
+          </table></div>
         )}
       </section>
     </div>

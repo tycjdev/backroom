@@ -54,11 +54,11 @@
 .pick-row input { width: 15px; height: 15px; accent-color: var(--accent); }
 .pick-row.is-off { opacity: 0.55; cursor: not-allowed; }
 .type-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-@media (max-width: 700px) { .type-pick { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .type-pick { grid-template-columns: minmax(0, 1fr); } }
 
 /* calendar */
 .cal-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: var(--space-5); align-items: start; }
-@media (max-width: 1100px) { .cal-wrap { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) { .cal-wrap { grid-template-columns: minmax(0, 1fr); } }
 .cal { overflow: hidden; }
 .cal__key { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm); color: var(--muted); }
 .cal__swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
@@ -112,7 +112,7 @@
 .inode__name { display: block; font-weight: 500; font-size: var(--text-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .inode__sub { display: block; font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .inode__count { position: absolute; top: -7px; right: -7px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--red); color: #fff; font: 600 10.5px/18px var(--font-sans); text-align: center; box-shadow: 0 0 0 2px var(--surface); }
-.detail--full { grid-template-columns: 1fr; }
+.detail--full { grid-template-columns: minmax(0, 1fr); }
 .detail--full .detail__side { display: none; }
 
 /* ===== Agent, software ===== */

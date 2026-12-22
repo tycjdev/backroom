@@ -127,7 +127,7 @@ export default function Import() {
               </div>
             ) : null}
             {report.errors.length || report.warnings.length ? (
-              <table className="table">
+              <div className="table-wrap"><table className="table">
                 <thead>
                   <tr>
                     <th className="t-shrink">Row</th>
@@ -148,7 +148,7 @@ export default function Import() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             ) : null}
           </div>
         </section>

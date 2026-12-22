@@ -9,7 +9,7 @@ import imaplib
 import logging
 import re
 import smtplib
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from email.message import EmailMessage
 from email.utils import formataddr, parseaddr
 
@@ -37,6 +37,8 @@ def send(db: Session, email_id: int) -> str:
     msg["To"] = em.to_addr
     msg["Subject"] = em.subject
     msg["Message-ID"] = em.message_id
+    msg["Auto-Submitted"] = "auto-generated"  # asks other systems not to auto-reply
+    msg["X-Auto-Response-Suppress"] = "All"  # the same, for Exchange and Outlook
     if em.in_reply_to:
         msg["In-Reply-To"] = em.in_reply_to
         msg["References"] = em.in_reply_to
@@ -68,6 +70,55 @@ def strip_quoted(text: str) -> str:
     return "\n".join(lines).strip()
 
 
+def _automatic(msg) -> str | None:
+    """ "reply" for out-of-office answers and bounces, "notice" for alerts and mailing lists, None for a person."""
+
+    def head(name: str) -> str:
+        return str(msg.get(name, "")).strip().lower()
+
+    submitted = re.split(r"[;\s(]", head("Auto-Submitted"))[0]
+    precedence = head("Precedence")
+    if (
+        submitted == "auto-replied"
+        or precedence == "auto_reply"
+        or msg.get("X-Autoreply")
+        or msg.get("X-Autorespond")
+        or head("Return-Path") == "<>"
+        or msg.get_content_type() == "multipart/report"
+    ):
+        return "reply"
+    if submitted not in ("", "no") or precedence in ("bulk", "junk", "list") or msg.get("List-Id"):
+        return "notice"
+    return None
+
+
+def sender_verified(msg, domain: str, authserv_id: str | None) -> bool:
+    """True when our own mail server says DMARC passed for the domain in From.
+
+    Anyone can type any address into From, and can add their own Authentication-Results header lower down. So only
+    the top header counts, and only when it carries our server's name.
+    """
+    headers = msg.get_all("Authentication-Results") or []
+    if not authserv_id or not headers or not domain:
+        return False
+    text = re.sub(r'"[^"]*"', "", str(headers[0]))
+    while (shorter := re.sub(r"\([^()]*\)", "", text)) != text:
+        text = shorter
+    parts = [p.strip().lower() for p in text.split(";")]
+    if authserv_id != "*" and parts[0].split(" ")[0] != authserv_id.strip().lower():
+        return False
+    checks = [p for p in parts if p.startswith("dmarc=")]
+    if not checks:
+        return False
+    for check in checks:
+        signed = re.search(r"header\.from=([^\s;]+)", check)
+        if check.split()[0] != "dmarc=pass" or signed is None:
+            return False
+        if domain != signed[1] and not domain.endswith("." + signed[1]):
+            return False
+    return True
+
+
 def parse(raw: bytes) -> dict:
     msg = email.message_from_bytes(raw, policy=email.policy.default)
     name, addr = parseaddr(str(msg.get("From", "")))
@@ -86,6 +137,8 @@ def parse(raw: bytes) -> dict:
         "body": strip_quoted(body or ""),
         "message_id": str(msg.get("Message-ID", "")).strip() or None,
         "references": re.findall(r"<[^>]+>", refs),
+        "automatic": _automatic(msg),
+        "verified": sender_verified(msg, addr.lower().rpartition("@")[2], get_settings().imap_authserv_id),
     }
 
 
@@ -103,6 +156,25 @@ def find_ticket(db: Session, parsed: dict) -> Ticket | None:
     return None
 
 
+ACK = "We've got it"
+MAX_ACKS_PER_HOUR = 5
+UNVERIFIED = (
+    "**Unverified email.** This says it's from a member of the IT team, but the sender couldn't be proven, "
+    "so it was kept as an internal note and not sent to the requester."
+)
+
+
+def _may_acknowledge(db: Session, addr: str) -> bool:
+    """Stops a loop with an auto-responder that doesn't label its mail."""
+    since = datetime.now(UTC) - timedelta(hours=1)
+    sent = db.scalar(
+        select(func.count())
+        .select_from(Email)
+        .where(func.lower(Email.to_addr) == addr, Email.subject.contains(ACK), Email.created_at > since)
+    )
+    return (sent or 0) < MAX_ACKS_PER_HOUR
+
+
 def process(db: Session, parsed: dict) -> tuple[str, Ticket | None]:
     """Turns one parsed email into a reply on its ticket, or a new incident."""
     from backroom.services import automation, desk
@@ -113,6 +185,9 @@ def process(db: Session, parsed: dict) -> tuple[str, Ticket | None]:
     s = get_settings()
     if addr == (s.smtp_from or "").lower() or addr == (s.imap_user or "").lower():
         return "ignored", None  # our own mail
+    if parsed["automatic"] == "reply":
+        log.info("ignored an automatic reply", extra={"sender": addr, "subject": parsed["subject"]})
+        return "ignored", None  # answering these is how two mailboxes end up writing to each other for ever
     if parsed["message_id"] and (
         db.scalar(select(Ticket.id).where(Ticket.email_message_id == parsed["message_id"]))
         or db.scalar(select(TicketEvent.id).where(TicketEvent.email_message_id == parsed["message_id"]))
@@ -125,6 +200,22 @@ def process(db: Session, parsed: dict) -> tuple[str, Ticket | None]:
             t = None  # a closed ticket starts a fresh one
         else:
             is_requester = sender.id == t.requester_id
+            if not is_requester and not parsed["verified"]:
+                # From is easy to forge, so an unproven staff reply never reaches the requester.
+                ev = desk.add_event(
+                    db,
+                    t,
+                    "note",
+                    sender.id,
+                    f"{UNVERIFIED}\n\n{parsed['body']}",
+                    False,
+                    {"via": "email", "verified": False},
+                )
+                ev.email_message_id = parsed["message_id"]
+                desk.notify(
+                    db, desk.watchers(db, t), "note", f"{t.ref}: check an unverified email reply", None, desk.link(t)
+                )
+                return "held", t
             ev = desk.add_event(db, t, "reply", sender.id, parsed["body"] or "(empty email)", True, {"via": "email"})
             ev.email_message_id = parsed["message_id"]
             if is_requester and t.status in ("waiting_on_requester", "resolved"):
@@ -168,13 +259,14 @@ def process(db: Session, parsed: dict) -> tuple[str, Ticket | None]:
     if ran:
         desk.add_event(db, t, "system", None, None, False, {"rules": ran})
     desk.notify(db, desk.watchers(db, t), "new_ticket", f"New {t.ref} by email: {t.title}", None, desk.link(t))
-    desk.email_requester(
-        db,
-        t,
-        f"We've got it: {t.title}",
-        f"Hi {sender.name.split(' ')[0]},\n\nYour request is logged as {t.ref}. "
-        "We'll reply here when someone picks it up.",
-    )
+    if parsed["automatic"] is None and _may_acknowledge(db, addr):
+        desk.email_requester(
+            db,
+            t,
+            f"{ACK}: {t.title}",
+            f"Hi {sender.name.split(' ')[0]},\n\nYour request is logged as {t.ref}. "
+            "We'll reply here when someone picks it up.",
+        )
     automation.emit(db, "ticket.created", automation.ticket_data(t))
     return "created", t
 

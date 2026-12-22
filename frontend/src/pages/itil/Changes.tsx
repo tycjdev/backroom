@@ -241,7 +241,7 @@ function List() {
           Plan one when you need to touch something people rely on.
         </Empty>
       ) : (
-        <table className="table table--tickets">
+        <div className="table-wrap"><table className="table table--tickets">
           <thead>
             <tr>
               <th>Change</th>
@@ -295,7 +295,7 @@ function List() {
               ))}
             </tbody>
           )}
-        </table>
+        </table></div>
       )}
     </section>
   );

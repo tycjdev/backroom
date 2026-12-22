@@ -220,7 +220,7 @@ export default function Agents() {
             {state === "stale" ? "Nice." : "Create a token and run one command on each computer. Most rollouts push it with Intune, Jamf or a login script."}
           </Empty>
         ) : (
-          <table className="table">
+          <div className="table-wrap"><table className="table">
             <thead>
               <tr>
                 <th>Computer</th>
@@ -266,7 +266,7 @@ export default function Agents() {
                 ))}
               </tbody>
             )}
-          </table>
+          </table></div>
         )}
       </section>
 
@@ -276,7 +276,7 @@ export default function Agents() {
             <h2>Enrolment tokens</h2>
           </div>
           {tokens.data?.length ? (
-            <table className="table">
+            <div className="table-wrap"><table className="table">
               <thead>
                 <tr>
                   <th>Name</th>
@@ -314,7 +314,7 @@ export default function Agents() {
                   );
                 })}
               </tbody>
-            </table>
+            </table></div>
           ) : (
             <div className="panel__body muted">No tokens yet. Create one to start installing.</div>
           )}

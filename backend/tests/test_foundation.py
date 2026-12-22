@@ -113,3 +113,57 @@ def test_settings(admin, make_user):
 def test_session_endpoint_never_401(anon, admin):
     assert anon.get("/api/v1/auth/session").json() == {"user": None}
     assert admin.get("/api/v1/auth/session").json()["user"]["email"] == "ana@acme.test"
+
+
+def test_login_limit_survives_changing_address(app, admin):
+    from fastapi.testclient import TestClient
+
+    def attempt(n, password):
+        c = TestClient(app, client=(f"203.0.113.{n}", 1))
+        return c.post("/api/v1/auth/login", json={"email": "ana@acme.test", "password": password}).status_code
+
+    assert {attempt(n, "nope-nope-nope") for n in range(50)} == {401}
+    assert attempt(99, PASSWORD) == 429
+
+
+def test_login_limit_covers_many_accounts_from_one_address(anon, admin):
+    for n in range(100):
+        anon.post("/api/v1/auth/login", json={"email": f"user{n}@acme.test", "password": "nope-nope-nope"})
+    assert anon.post("/api/v1/auth/login", json={"email": "ana@acme.test", "password": PASSWORD}).status_code == 429
+
+
+def test_setup_can_add_a_starter_desk(anon):
+    r = anon.post(
+        "/api/v1/setup",
+        json={"org_name": "Acme", "name": "Ana", "email": "ana@acme.test", "password": PASSWORD, "starter": True},
+    )
+    assert r.status_code == 201, r.text
+    groups = anon.get("/api/v1/groups").json()
+    assert [g["name"] for g in groups] == ["Service Desk"]
+    assert len(anon.get("/api/v1/categories").json()) == 6
+    forms = anon.get("/api/v1/catalogue").json()
+    assert len(forms) == 4
+    # A request made from a starter form lands with the Service Desk.
+    item = next(f for f in forms if f["name"] == "Replacement accessory")
+    r = anon.post(f"/api/v1/catalogue/{item['id']}/request", json={"answers": {"what": "Charger"}})
+    assert r.status_code == 201, r.text
+
+
+def test_audit_names_the_records_behind_ids(admin):
+    dept = admin.post("/api/v1/departments", json={"name": "Finance"}).json()
+    user = admin.post("/api/v1/users", json={"name": "Bea", "email": "bea@acme.test", "roles": ["employee"]}).json()
+    assert admin.patch(f"/api/v1/users/{user['id']}", json={"department_id": dept["id"]}).status_code == 200
+    row = admin.get("/api/v1/audit", params={"entity": "user"}).json()["items"][0]
+    assert row["after"]["department_id"] == dept["id"]
+    assert row["names"]["department_id"] == {str(dept["id"]): "Finance"}
+
+
+def test_reset_password_from_the_server(admin, anon, monkeypatch):
+    from backroom import reset_password
+
+    monkeypatch.setattr(reset_password.getpass, "getpass", lambda _: "Another-horse-10")
+    assert reset_password.main(["nobody@acme.test"]) == 1
+    assert reset_password.main(["ANA@acme.test"]) == 0
+    assert admin.get("/api/v1/me").status_code == 401
+    r = anon.post("/api/v1/auth/login", json={"email": "ana@acme.test", "password": "Another-horse-10"})
+    assert r.status_code == 200

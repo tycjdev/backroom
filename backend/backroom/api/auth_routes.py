@@ -20,23 +20,32 @@ from backroom.services.sessions import end_session, start_session
 router = APIRouter(tags=["auth"])
 
 _WINDOW = 15 * 60
-_MAX_ATTEMPTS = 10
+_MAX_ATTEMPTS = 10  # one account from one address
+_MAX_PER_ACCOUNT = 50  # one account from anywhere, so changing address doesn't buy unlimited guesses
+_MAX_PER_ADDRESS = 100  # one address across all accounts
+_MAX_KEYS = 10_000
 _attempts: dict[str, deque[float]] = defaultdict(deque)
 _lock = Lock()
 
 
-def _limited(key: str) -> bool:
+def _limited(key: str, limit: int = _MAX_ATTEMPTS) -> bool:
     now = time.monotonic()
     with _lock:
-        q = _attempts[key]
+        q = _attempts.get(key)
+        if q is None:
+            return False
         while q and now - q[0] > _WINDOW:
             q.popleft()
-        return len(q) >= _MAX_ATTEMPTS
+        return len(q) >= limit
 
 
 def _fail(key: str) -> None:
+    now = time.monotonic()
     with _lock:
-        _attempts[key].append(time.monotonic())
+        if len(_attempts) > _MAX_KEYS:
+            for k in [k for k, q in _attempts.items() if not q or now - q[-1] > _WINDOW]:
+                del _attempts[k]
+        _attempts[key].append(now)
 
 
 def _clear(key: str) -> None:
@@ -57,14 +66,17 @@ class LoginIn(Schema):
 @router.post("/auth/login", response_model=UserOut)
 def login(body: LoginIn, request: Request, response: Response, db: DB) -> User:
     email = body.email.lower()
-    key = f"{email}|{request.client.host if request.client else '-'}"
-    if _limited(key):
+    address = request.client.host if request.client else "-"
+    key, account, source = f"{email}|{address}", f"account|{email}", f"address|{address}"
+    if _limited(key) or _limited(account, _MAX_PER_ACCOUNT) or _limited(source, _MAX_PER_ADDRESS):
         raise Problem(429, "Too many failed sign-ins. Wait 15 minutes and try again.", code="rate_limited")
     user = db.scalar(select(User).where(func.lower(User.email) == email))
     if user is None or not user.is_active or not verify_password(body.password, user.password_hash):
-        _fail(key)
+        for k in (key, account, source):
+            _fail(k)
         raise Problem(401, "That email and password don't match.", code="bad_credentials")
     _clear(key)
+    _clear(account)
     if user.password_hash and needs_rehash(user.password_hash):
         user.password_hash = hash_password(body.password)
     user.last_login_at = datetime.now(UTC)

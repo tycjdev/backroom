@@ -12,5 +12,6 @@ for target in linux/amd64 linux/arm64 windows/amd64 darwin/amd64 darwin/arm64; d
     -o "$OUT/backroom-agent-$os-$arch$ext" .
 done
 cp install/* "$OUT/"
-(cd "$OUT" && sha256sum backroom-agent-* > backroom-agent-SHA256SUMS)
+sums=$(cd "$OUT" && sha256sum backroom-agent* com.backroom.agent.plist)
+printf '%s\n' "$sums" > "$OUT/backroom-agent-SHA256SUMS"
 ls -la "$OUT"

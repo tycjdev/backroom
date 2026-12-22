@@ -279,7 +279,7 @@ function Categories() {
           </Button>
         </form>
       </div>
-      <table className="table">
+      <div className="table-wrap"><table className="table">
         <thead>
           <tr>
             <th>Name</th>
@@ -315,7 +315,7 @@ function Categories() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </section>
   );
 }

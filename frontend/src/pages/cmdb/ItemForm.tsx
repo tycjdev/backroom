@@ -136,7 +136,7 @@ export function ItemForm({ item, kind, onClose }: { item: CI | null; kind: "hard
               {(id) => <Input id={id} value={v.name} onChange={(e) => f.set("name", e.target.value)} />}
             </Field>
             <Field label="Asset tag" error={f.errors.tag}>
-              {(id) => <Input id={id} className="mono" value={v.tag} onChange={(e) => f.set("tag", e.target.value)} placeholder="HAL-0142" autoFocus={!item} />}
+              {(id) => <Input id={id} className="mono" value={v.tag} onChange={(e) => f.set("tag", e.target.value)} placeholder="TYC-0142" autoFocus={!item} />}
             </Field>
             <Field label="Serial number" error={f.errors.serial}>
               {(id) => <Input id={id} className="mono" value={v.serial} onChange={(e) => f.set("serial", e.target.value)} />}

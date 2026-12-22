@@ -30,7 +30,7 @@ services:
     environment:
       BACKROOM_DATABASE_URL: postgresql+psycopg://backroom:${BACKROOM_DB_PASSWORD}@db:5432/backroom
     ports:
-      - "${BACKROOM_PORT:-8080}:8080"
+      - "${BACKROOM_BIND:-127.0.0.1}:${BACKROOM_PORT:-8080}:8080"
     depends_on:
       db:
         condition: service_healthy

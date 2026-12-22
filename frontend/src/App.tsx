@@ -6,7 +6,8 @@ import { Shell } from "./app/Shell";
 import Home from "./pages/Home";
 import { ErrorNote } from "./ui";
 
-type Page = { default: ComponentType<Record<string, unknown>> };
+// Screens take different props, and page() passes them through untyped.
+type Page = { default: ComponentType<any> };
 /** Each screen loads on first visit, so the first paint only carries the shell. */
 function page(load: () => Promise<Page>, props: Record<string, unknown> = {}, key?: string) {
   return {

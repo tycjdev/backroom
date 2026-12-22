@@ -1,7 +1,7 @@
 # ruff: noqa: E501
 SNIPE = """Asset Tag,Name,Serial,Model,Category,Manufacturer,Status,Location,Checked Out To,Purchase Date,Purchase Cost,Warranty,Supplier,Notes
-HAL-0001,,PF1X2Y3Z,Latitude 7450,Laptops,Dell,Deployed,Makati HQ,bea@acme.test,2025-02-10,"₱72,500.00",36,PC Express,
-HAL-0002,Spare laptop,PF9Q8R7,Latitude 7450,Laptops,Dell,Ready to Deploy,Makati HQ,,2025-02-10,72500,36,PC Express,Shelf B
+TYC-0001,,PF1X2Y3Z,Latitude 7450,Laptops,Dell,Deployed,Makati HQ,bea@acme.test,2025-02-10,"₱72,500.00",36,PC Express,
+TYC-0002,Spare laptop,PF9Q8R7,Latitude 7450,Laptops,Dell,Ready to Deploy,Makati HQ,,2025-02-10,72500,36,PC Express,Shelf B
 SRV-0001,ERP-DB-01,J8K7L6,PowerEdge R760,Servers,Dell,Pending,Laguna Plant DC,,2024-11-01,980000,60,,
 """
 
@@ -26,14 +26,14 @@ def test_snipeit_dry_run_then_commit(admin):
     r = _upload(admin, SNIPE, commit=True)
     assert r.status_code == 200, r.text
     items = {i["tag"]: i for i in admin.get("/api/v1/items", params={"limit": 10}).json()["items"]}
-    hal1 = items["HAL-0001"]
+    hal1 = items["TYC-0001"]
     assert (
         hal1["name"] == "Dell Latitude 7450"
         and hal1["status"] == "in_use"
         and hal1["owner"]["email"] == "bea@acme.test"
     )
     assert hal1["purchase_cost"] == "72500.00" and hal1["warranty_end"] == "2028-02-10"
-    assert items["HAL-0002"]["status"] == "in_stock" and items["HAL-0002"]["description"] == "Shelf B"
+    assert items["TYC-0002"]["status"] == "in_stock" and items["TYC-0002"]["description"] == "Shelf B"
     assert items["SRV-0001"]["ci_type"] == "server" and items["SRV-0001"]["location"]["name"] == "Laguna Plant DC"
     assert items["SRV-0001"]["refresh_due"] == "2029-11-01"  # servers default to 60 months
 

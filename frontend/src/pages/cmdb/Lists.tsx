@@ -161,7 +161,7 @@ function ListTab({ kind }: { kind: Kind }) {
           </Button>
         ) : null}
       </div>
-      <table className="table">
+      <div className="table-wrap"><table className="table">
         <thead>
           <tr>
             {def.columns.map((c) => (
@@ -180,7 +180,7 @@ function ListTab({ kind }: { kind: Kind }) {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
       {q.data?.length === 0 ? <Empty title={`No ${def.title.toLowerCase()} yet`} /> : null}
       {editing !== undefined ? <EditDialog kind={kind} row={editing} onClose={() => setEditing(undefined)} /> : null}
     </section>

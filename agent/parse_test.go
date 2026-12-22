@@ -71,7 +71,7 @@ func TestChassis(t *testing.T) {
 func TestWindows(t *testing.T) {
 	raw := `{"manufacturer":"LENOVO","model":"21HD","serial":"PF3ABCDE","chassis":10,"cpu":"13th Gen Intel(R) Core(TM) i7-1355U ",
 	"cores":12,"memory":17179869184,"os_name":"Microsoft Windows 11 Pro","os_version":"10.0.22631","os_build":"22631",
-	"user":"HALCYON\\bea","uptime":3600,"disks":[{"mount":"C:","size":511000000000,"free":200000000000}],
+	"user":"TYCJDEV\\bea","uptime":3600,"disks":[{"mount":"C:","size":511000000000,"free":200000000000}],
 	"software":[{"name":"Google Chrome","version":"131.0","publisher":"Google LLC"}]}`
 	var inv Inventory
 	if err := parseWindows([]byte(raw), &inv); err != nil {

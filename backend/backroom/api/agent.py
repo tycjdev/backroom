@@ -531,7 +531,7 @@ def compliance(db: DB, _: Staff) -> list[dict]:
 # ---- downloads -----------------------------------------------------------------------------------
 
 _SAFE = re.compile(
-    r"^(backroom-agent[a-z0-9_.-]*|install-(linux|macos)\.sh|install-windows\.ps1|com\.backroom\.agent\.plist)$"
+    r"^(backroom-agent[a-z0-9_.-]*|backroom-agent-SHA256SUMS|install-(linux|macos)\.sh|install-windows\.ps1|com\.backroom\.agent\.plist)$"
 )
 
 

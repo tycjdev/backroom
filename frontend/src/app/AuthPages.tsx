@@ -23,7 +23,7 @@ const ZONES = [
 
 export function SetupPage() {
   const refresh = useRefreshSession();
-  const f = useForm({ org_name: "", name: "", email: "", password: "", timezone: "Asia/Manila", currency: "PHP" });
+  const f = useForm({ org_name: "", name: "", email: "", password: "", timezone: "Asia/Manila", currency: "PHP", starter: true });
   const m = useMutation({ mutationFn: () => post("/setup", f.values), onSuccess: refresh, onError: f.fail });
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -68,6 +68,13 @@ export function SetupPage() {
             )}
           </Field>
         </div>
+        <label className="check check--top">
+          <input type="checkbox" checked={f.values.starter} onChange={(e) => f.set("starter", e.target.checked)} />
+          <span>
+            Start with a ready-made service desk
+            <small>A Service Desk group, six categories and four request forms. You can change them later.</small>
+          </span>
+        </label>
         {f.formError ? <p className="field__error">{f.formError}</p> : null}
         <Button type="submit" variant="primary" size="lg" block busy={m.isPending}>
           Create admin account
@@ -115,6 +122,13 @@ export function LoginPage({ org }: { org: string }) {
         <Button type="submit" variant="primary" size="lg" block busy={m.isPending} disabled={!email || !password}>
           Sign in
         </Button>
+        <details className="auth__help">
+          <summary>Can't sign in?</summary>
+          <p>
+            Ask your IT admin to set a new password for you under People. If you are the only admin, reset it on the server with{" "}
+            <code>python -m backroom.reset_password</code>.
+          </p>
+        </details>
       </form>
     </AuthLayout>
   );

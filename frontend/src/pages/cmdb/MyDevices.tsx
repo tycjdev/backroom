@@ -62,7 +62,7 @@ export default function MyDevices() {
             <div className="panel__head">
               <h2>Software licensed to you</h2>
             </div>
-            <table className="table">
+            <div className="table-wrap"><table className="table">
               <tbody>
                 {q.data.licences.map((l) => (
                   <tr key={l.seat_id}>
@@ -72,7 +72,7 @@ export default function MyDevices() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           </section>
         ) : null}
       </div>

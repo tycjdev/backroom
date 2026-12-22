@@ -5,7 +5,6 @@ test("an employee reports a problem and IT answers it", async ({ browser }) => {
   const title = unique("Laptop screen goes dark");
   const bea = await browser.newPage();
   await signIn(bea, "bea");
-  await bea.getByRole("link", { name: "Get help" }).click();
   await bea.getByRole("link", { name: /something's broken|report/i }).first().click();
   await bea.getByLabel("What's happening?").fill(title);
   await bea.getByLabel("More detail").fill("Every few minutes, only on battery.");

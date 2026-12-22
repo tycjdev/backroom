@@ -141,7 +141,7 @@ export default function Problems() {
             Start one from an incident that keeps coming back. Use Start a problem on the ticket.
           </Empty>
         ) : (
-          <table className="table table--tickets">
+          <div className="table-wrap"><table className="table table--tickets">
             <thead>
               <tr>
                 <th style={{ width: 52 }}>Pri</th>
@@ -195,7 +195,7 @@ export default function Problems() {
                 ))}
               </tbody>
             )}
-          </table>
+          </table></div>
         )}
       </section>
       <NewProblem open={adding} onOpenChange={setAdding} />

@@ -76,6 +76,7 @@ class SetupIn(Schema):
     password: str
     timezone: str = "Asia/Manila"
     currency: str = Field(default="PHP", min_length=3, max_length=3)
+    starter: bool = Field(default=False, description="Also add a Service Desk group, categories and request forms.")
 
     @field_validator("timezone")
     @classmethod
@@ -111,6 +112,10 @@ def setup(body: SetupIn, db: DB, response: Response) -> User:
     from backroom.services.desk import install_defaults
 
     install_defaults(db, body.timezone)
+    if body.starter:
+        from backroom.services.starter import install_starter
+
+        install_starter(db, user)
     audit.record(db, user, "setup", "system", None, f"Set up Backroom for {body.org_name.strip()}")
     start_session(db, user, response, None)
     db.commit()

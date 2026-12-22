@@ -24,14 +24,14 @@ docker compose run --rm web demo
 docker compose up -d --build
 ```
 
-Open http://localhost:8080 and sign in as `andrea@halcyon.ph` with the password `Backroom-demo-1`. The demo is a made-up food company, Halcyon Foods, with 90 days of tickets, a problem under investigation, changes waiting for approval and twenty computers reporting through the agent. Every demo account uses the same password, so start again with an empty database before you put real data in:
+Open http://localhost:8080 and sign in as `andrea@tycjdev.example` with the password `Backroom-demo-1`. The demo is a made-up food company, TYCJdev, with 90 days of tickets, a problem under investigation, changes waiting for approval and twenty computers reporting through the agent. Every demo account uses the same password, so start again with an empty database before you put real data in:
 
 ```sh
 docker compose down -v        # deletes the demo database
 docker compose up -d --build  # then open Backroom and create your first admin
 ```
 
-To try other roles, sign in as `marisol@` (service desk agent), `rafael@` (change approver), `bea@` (employee) or `carmina@` (auditor), all at `halcyon.ph`.
+To try other roles, sign in as `marisol@` (service desk agent), `rafael@` (change approver), `bea@` (employee) or `carmina@` (auditor), all at `tycjdev.example`.
 
 ## Run it for real
 
@@ -73,6 +73,10 @@ cd frontend && npx playwright install chromium && npm run e2e
 ```
 
 After changing the API, run `npm run gen:api` in `frontend` to refresh the TypeScript types.
+
+## Who made this
+
+I'm TYCJ. I work in IT, and I'm not a software developer. Backroom was built with an AI coding assistant: I gave the direction; the AI wrote the code. It hasn't had an outside security review, so have someone check it before you trust it with real company data.
 
 ## Licence
 

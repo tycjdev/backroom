@@ -110,7 +110,7 @@ export default function Money() {
             )
           ) : null}
           {c && asTable ? (
-            <table className="table">
+            <div className="table-wrap"><table className="table">
               <thead>
                 <tr>
                   <th>Month</th>
@@ -129,7 +129,7 @@ export default function Money() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           ) : null}
         </div>
       </section>
@@ -197,7 +197,7 @@ export default function Money() {
         <div className="panel__head">
           <h2>Seats paid for and not used</h2>
         </div>
-        <table className="table">
+        <div className="table-wrap"><table className="table">
           <thead>
             <tr>
               <th>Licence</th>
@@ -226,7 +226,7 @@ export default function Money() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
         {seats.data && seats.data.rows.length === 0 ? <Empty title="No licences yet" /> : null}
       </section>
     </div>

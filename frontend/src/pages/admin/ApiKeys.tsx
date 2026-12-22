@@ -57,7 +57,7 @@ export default function ApiKeys() {
       />
       <section className="panel">
         {list.error ? <ErrorNote error={list.error} /> : null}
-        <table className="table">
+        <div className="table-wrap"><table className="table">
           <thead>
             <tr>
               <th>Name</th>
@@ -92,7 +92,7 @@ export default function ApiKeys() {
               ))}
             </tbody>
           )}
-        </table>
+        </table></div>
         {list.data?.length === 0 ? (
           <Empty icon={<Key size={28} />} title="No API keys">
             Create one for an inventory script, a monitoring tool or a reporting job.

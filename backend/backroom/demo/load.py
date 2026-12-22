@@ -76,7 +76,12 @@ class Demo:
         a = self.admin
         a.post(
             "/setup",
-            {"org_name": "Halcyon Foods PH", "name": "Andrea Lim", "email": "andrea@halcyon.ph", "password": PASSWORD},
+            {
+                "org_name": "TYCJdev",
+                "name": "Andrea Lim",
+                "email": "andrea@tycjdev.example",
+                "password": PASSWORD,
+            },
         )
         a.c.headers["x-csrf-token"] = a.c.cookies.get("backroom_csrf") or ""
         a.patch("/settings", {"timezone": "Asia/Manila", "currency": "PHP"})
@@ -104,7 +109,7 @@ class Demo:
             ("Trisha Gomez", "employee", "People and Culture", "Recruiter"),
         ]
         for name, role, d, title in people:
-            email = name.split()[0].lower() + "@halcyon.ph"
+            email = name.split()[0].lower() + "@tycjdev.example"
             a.post(
                 "/users",
                 {
@@ -175,7 +180,7 @@ class Demo:
             body = {
                 "ci_type": m["ci_type"],
                 "model_id": m["id"],
-                "tag": f"HAL-{prefix}-{n:04d}",
+                "tag": f"TYC-{prefix}-{n:04d}",
                 "serial": f"{rng.choice('PFJKZ')}{rng.randint(10**6, 10**7)}",
                 "location_id": locs[loc],
                 "vendor_id": vend["Dell Philippines" if m["ci_type"] == "server" else "PC Express Corporate"],
@@ -207,7 +212,7 @@ class Demo:
                 "PowerEdge R760",
                 "Laguna Plant DC",
                 today - timedelta(days=1000 + i * 200),
-                extra={"name": nm, "hostname": f"{nm.lower()}.halcyon.local"},
+                extra={"name": nm, "hostname": f"{nm.lower()}.tycjdev.local"},
             )
             for i, nm in enumerate(["SRV-ERP-01", "SRV-APP-02", "SRV-FILE-01"])
         ]
@@ -433,7 +438,7 @@ class Demo:
         ]:
             a.post("/catalogue", it)
         self.catalogue = {x["name"]: x["id"] for x in a.get("/catalogue")}
-        lea = self.as_("lea@halcyon.ph")
+        lea = self.as_("lea@tycjdev.example")
         self.articles = {}
         for i, (title, cat, body) in enumerate(ARTICLES):
             art = lea.post(
@@ -705,7 +710,7 @@ class Demo:
             f"/catalogue/{cat['Replacement accessory']}/request", {"answers": {"what": "Charger"}}
         )
         ids = {k: v["number"] for k, v in T.items()}
-        marisol, joaquin, lea = (self.as_(f"{n}@halcyon.ph") for n in ("marisol", "joaquin", "lea"))
+        marisol, joaquin, lea = (self.as_(f"{n}@tycjdev.example") for n in ("marisol", "joaquin", "lea"))
         uid = lambda n: users[n]["id"]  # noqa: E731
 
         def P(s, k, **b):
@@ -775,7 +780,7 @@ class Demo:
         )
         P(marisol, "printer", group_id=g["Service Desk"], category_id=c["Printing"])
         P(lea, "starter", assignee_id=uid("Lea Santos"))
-        R(lea, "starter", "ThinkPad HAL-LT-0012 reserved from the storeroom. Accounts go in on the 30th.")
+        R(lea, "starter", "ThinkPad TYC-LT-0012 reserved from the storeroom. Accounts go in on the 30th.")
         P(marisol, "acrobat", assignee_id=uid("Marisol Dizon"), status="waiting_on_vendor")
         R(marisol, "acrobat", "We're out of Acrobat seats. I've asked Crayon for a quote on five more.", public=False)
         P(marisol, "charger", assignee_id=uid("Marisol Dizon"))
@@ -794,7 +799,9 @@ class Demo:
     def itil(self) -> None:
         a = self.admin
         users, g, items = self.users, self.groups, self.items
-        lea, marisol, joaquin, rafael = (self.as_(f"{n}@halcyon.ph") for n in ("lea", "marisol", "joaquin", "rafael"))
+        lea, marisol, joaquin, rafael = (
+            self.as_(f"{n}@tycjdev.example") for n in ("lea", "marisol", "joaquin", "rafael")
+        )
         ids = self.ticket_ids
         prb = lea.post(f"/tickets/{ids['erp']}/problem")
         extra = a.post(
@@ -1118,7 +1125,7 @@ def _pick(rng: random.Random, weighted: list[tuple[str, int]]) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
-        prog="backroom demo", description="Load the fictional Halcyon Foods company into an empty Backroom."
+        prog="backroom demo", description="Load the fictional TYCJdev company into an empty Backroom."
     )
     ap.add_argument("--days", type=int, default=90, help="days of ticket history to make up (default 90)")
     args = ap.parse_args(argv)
@@ -1154,7 +1161,7 @@ def main(argv: list[str] | None = None) -> int:
         fn()
     with session_factory()() as db:
         demo.age(db)
-    print("\nDone. Sign in as andrea@halcyon.ph with the password Backroom-demo-1.")
+    print("\nDone. Sign in as andrea@tycjdev.example with the password Backroom-demo-1.")
     print("Every demo account uses that password. Use a fresh database for real work.")
     return 0
 
@@ -1170,13 +1177,17 @@ AGE_SQL = [
     "update software_installs s set first_seen_at = a.enrolled_at, last_seen_at = a.last_report_at from agents a where a.ci_id = s.ci_id",
     "update software_installs s set first_seen_at = now() - interval '3 days' where name like 'Wireshark%'",
     "update automation_rules set last_run_at = now() - interval '3 hours 10 minutes', runs = runs + 40 + id * 17",
+    "update audit_log set at = now() - interval '23 minutes' * (1 + (select max(id) from audit_log) - id)",
+    "update kb_articles set views = greatest(views, (helpful + not_helpful) * 4 + 20 + id * 13), updated_at = now() - interval '1 day' * (6 + id * 9)",
+    "update assignments a set checked_out_at = greatest(c.purchase_date + interval '9 days', now() - interval '700 days') from configuration_items c where c.id = a.ci_id and a.returned_at is null and c.purchase_date < current_date - 30",
+    "update licence_seats set assigned_at = now() - interval '1 day' * (40 + id * 11 % 260)",
 ]
 
 ARTICLES = [
     (
         "Connect to the VPN from home",
         "Network and Wi-Fi",
-        "## Before you start\n\nYou need the **FortiClient** app. IT installs it on every company laptop.\n\n## Connect\n\n1. Open FortiClient from the Start menu.\n2. Pick **Halcyon Remote**.\n3. Sign in with your usual email and password.\n4. Approve the prompt in **Microsoft Authenticator** on your phone.\n\n## If it won't connect\n\n- Check your home internet works without the VPN.\n- Restart FortiClient.\n- If it says *credential or SSLVPN configuration is wrong*, your password may have expired. Change it at the office or ask IT.\n",
+        "## Before you start\n\nYou need the **FortiClient** app. IT installs it on every company laptop.\n\n## Connect\n\n1. Open FortiClient from the Start menu.\n2. Pick **TYCJdev Remote**.\n3. Sign in with your usual email and password.\n4. Approve the prompt in **Microsoft Authenticator** on your phone.\n\n## If it won't connect\n\n- Check your home internet works without the VPN.\n- Restart FortiClient.\n- If it says *credential or SSLVPN configuration is wrong*, your password may have expired. Change it at the office or ask IT.\n",
     ),
     (
         "Reset your password",
@@ -1201,7 +1212,7 @@ ARTICLES = [
     (
         "ERP server rebuild runbook",
         "ERP",
-        "Internal steps for rebuilding SRV-ERP-01 from backup. Keep this out of the portal.\n\n1. Restore the latest Veeam backup to the standby host.\n2. Re-point DNS `erp.halcyon.local`.\n3. Check the licence server is reachable before telling Finance.\n",
+        "Internal steps for rebuilding SRV-ERP-01 from backup. Keep this out of the portal.\n\n1. Restore the latest Veeam backup to the standby host.\n2. Re-point DNS `erp.tycjdev.local`.\n3. Check the licence server is reachable before telling Finance.\n",
     ),
 ]
 

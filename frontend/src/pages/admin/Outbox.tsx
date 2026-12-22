@@ -32,7 +32,7 @@ export default function Outbox() {
             Requesters get an email when a ticket is raised, answered or resolved.
           </Empty>
         ) : (
-          <table className="table">
+          <div className="table-wrap"><table className="table">
             <thead>
               <tr>
                 <th>To</th>
@@ -59,7 +59,7 @@ export default function Outbox() {
                 ))}
               </tbody>
             )}
-          </table>
+          </table></div>
         )}
       </section>
       <Dialog open={!!open} onOpenChange={(v) => !v && setOpen(null)} wide title={open?.subject ?? ""} description={open ? `To ${open.to_addr} · ${dateTime(open.created_at)}` : undefined}>

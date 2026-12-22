@@ -1,6 +1,7 @@
 import { MagnifyingGlass, Plus, UsersThree } from "@phosphor-icons/react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 import { get, patch, post, type Page, type Schemas } from "../../api/client";
 import { useSession } from "../../app/session";
 import { useForm } from "../../app/useForm";
@@ -129,7 +130,8 @@ function PersonDialog({ open, onClose, user }: { open: boolean; onClose: () => v
 
 export default function People() {
   const { me } = useSession();
-  const [q, setQ] = useState("");
+  const [params] = useSearchParams();
+  const [q, setQ] = useState(params.get("q") ?? "");
   const [role, setRole] = useState("");
   const [active, setActive] = useState("true");
   const [cursor, setCursor] = useState<string | null>(null);

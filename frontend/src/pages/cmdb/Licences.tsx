@@ -246,7 +246,7 @@ export default function Licences() {
           </div>
         </div>
         {list.error ? <ErrorNote error={list.error} /> : null}
-        <table className="table">
+        <div className="table-wrap"><table className="table">
           <thead>
             <tr>
               <th>Licence</th>
@@ -287,7 +287,7 @@ export default function Licences() {
               ))}
             </tbody>
           )}
-        </table>
+        </table></div>
         {list.data?.length === 0 ? (
           <Empty icon={<Certificate size={28} />} title={dq ? "Nothing matches" : "No licences yet"}>
             {dq ? "Try another search." : "Add the subscriptions you pay for: Microsoft 365, Adobe, antivirus, your ERP."}

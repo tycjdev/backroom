@@ -75,7 +75,7 @@ export default function Departments() {
       />
       <section className="panel">
         {list.error ? <ErrorNote error={list.error} /> : null}
-        <table className="table">
+        <div className="table-wrap"><table className="table">
           <thead>
             <tr>
               <th>Department</th>
@@ -96,7 +96,7 @@ export default function Departments() {
               ))}
             </tbody>
           )}
-        </table>
+        </table></div>
         {list.data?.length === 0 ? (
           <Empty icon={<Buildings size={28} />} title="No departments yet">
             Add Finance, Operations, Sales and the rest so spend and devices roll up correctly.

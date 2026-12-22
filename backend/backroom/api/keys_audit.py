@@ -4,16 +4,52 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends
 from pydantic import Field
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from backroom.api.common import Page, Schema, paginate
 from backroom.api.schemas_core import UserRef
 from backroom.auth import DB, Principal, require
 from backroom.errors import Problem, not_found
-from backroom.models import ApiKey, AuditLog
+from backroom.models import (
+    ApiKey,
+    AuditLog,
+    Category,
+    ConfigurationItem,
+    Department,
+    Group,
+    Licence,
+    Location,
+    Model,
+    Product,
+    Ticket,
+    User,
+    Vendor,
+)
+from backroom.models import Problem as ProblemRecord
 from backroom.security import hash_token, new_api_key
 from backroom.services import audit
 
 router = APIRouter(tags=["platform"])
+
+# Fields in the log that hold another record's id.
+_REFS: dict[str, Any] = {
+    "assignee_id": User,
+    "owner_id": User,
+    "requester_id": User,
+    "user_id": User,
+    "department_id": Department,
+    "group_id": Group,
+    "default_group_id": Group,
+    "category_id": Category,
+    "location_id": Location,
+    "vendor_id": Vendor,
+    "model_id": Model,
+    "product_id": Product,
+    "ci_id": ConfigurationItem,
+    "licence_id": Licence,
+    "problem_id": ProblemRecord,
+    "merged_into_id": Ticket,
+}
 KeyHolder = Annotated[Principal, Depends(require("agent", "auditor"))]
 AuditReader = Annotated[Principal, Depends(require("agent", "auditor"))]
 
@@ -76,6 +112,36 @@ class AuditOut(Schema):
     before: dict[str, Any] | None
     after: dict[str, Any] | None
     request_id: str | None
+    names: dict[str, dict[str, str]] = Field(
+        default_factory=dict, description="Readable names for the ids in before and after, by field."
+    )
+
+
+def _label(row: Any) -> str:
+    """What a person would call a record: a ticket by its number, everything else by its name."""
+    return getattr(row, "ref", None) or getattr(row, "name", None) or getattr(row, "title", None) or f"#{row.id}"
+
+
+def _names(db: Session, rows: list[Any]) -> list[dict[str, dict[str, str]]]:
+    """Looks up every id mentioned on a page of the log, one query per kind of record."""
+    wanted: dict[Any, set[int]] = {}
+    per_row: list[dict[str, set[int]]] = []
+    for r in rows:
+        found: dict[str, set[int]] = {}
+        for side in (r.before, r.after):
+            for field, value in (side or {}).items():
+                if field in _REFS and isinstance(value, int):
+                    found.setdefault(field, set()).add(value)
+                    wanted.setdefault(_REFS[field], set()).add(value)
+        per_row.append(found)
+    known = {
+        model: {x.id: _label(x) for x in db.scalars(select(model).where(model.id.in_(ids))).unique()}
+        for model, ids in wanted.items()
+    }
+    return [
+        {f: {str(i): known[_REFS[f]].get(i, f"#{i} (deleted)") for i in ids} for f, ids in found.items()}
+        for found in per_row
+    ]
 
 
 @router.get("/audit", response_model=Page[AuditOut])
@@ -88,8 +154,6 @@ def list_audit(
     limit: int = 50,
     cursor: str | None = None,
 ) -> dict:
-    from backroom.models import User
-
     stmt = select(AuditLog).order_by(AuditLog.id.desc())
     if entity:
         stmt = stmt.where(AuditLog.entity == entity)
@@ -104,8 +168,9 @@ def list_audit(
         AuditOut(
             **r.model_dump(exclude={"actor_id"}),
             actor=UserRef.model_validate(people[r.actor_id]) if r.actor_id in people else None,
+            names=names,
         )
-        for r in page["items"]
+        for r, names in zip(page["items"], _names(db, page["items"]), strict=True)
     ]
     return page
 

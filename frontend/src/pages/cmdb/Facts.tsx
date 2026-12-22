@@ -134,7 +134,7 @@ export function SoftwareTab({ itemId }: { itemId: number }) {
         <div className="spacer" />
         <span className="muted num">{q.data.length} apps</span>
       </div>
-      <table className="table">
+      <div className="table-wrap"><table className="table">
         <thead>
           <tr>
             <th>App</th>
@@ -159,7 +159,7 @@ export function SoftwareTab({ itemId }: { itemId: number }) {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </section>
   );
 }

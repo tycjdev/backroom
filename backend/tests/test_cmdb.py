@@ -117,7 +117,7 @@ def test_cannot_check_out_retired_or_services(admin, setup):
 def test_list_filters_and_search(admin, setup):
     _laptop(admin, setup)
     _laptop(admin, setup, tag="LT-002", serial="ZZ9", warranty_end="2025-01-01")
-    admin.post("/api/v1/items", json={"ci_type": "server", "name": "SRV-ERP-01", "hostname": "erp01.halcyon.local"})
+    admin.post("/api/v1/items", json={"ci_type": "server", "name": "SRV-ERP-01", "hostname": "erp01.tycjdev.local"})
     assert admin.get("/api/v1/items", params={"kind": "hardware"}).json()["total"] == 3
     assert admin.get("/api/v1/items", params={"ci_type": "server"}).json()["total"] == 1
     assert admin.get("/api/v1/items", params={"q": "erp01"}).json()["total"] == 1

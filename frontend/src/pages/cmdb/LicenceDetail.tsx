@@ -154,7 +154,7 @@ export default function LicenceDetail() {
           <span className="muted num">{seats.data?.length ?? ""}</span>
         </div>
         {seats.data?.length === 0 ? <Empty title="No seats given out yet">{free ? `All ${free} seats are free.` : null}</Empty> : null}
-        <table className="table">
+        <div className="table-wrap"><table className="table">
           <tbody>
             {seats.data?.map((s) => (
               <tr key={s.id}>
@@ -182,7 +182,7 @@ export default function LicenceDetail() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </section>
       {l.notes ? (
         <section className="panel" style={{ marginTop: 16 }}>

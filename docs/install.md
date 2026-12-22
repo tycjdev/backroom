@@ -31,7 +31,7 @@ The web service applies any database changes before it starts, so there's no sep
 
 ## 2. Put it behind HTTPS
 
-Backroom listens on port 8080 over plain HTTP. Put a reverse proxy in front of it that handles TLS. Backroom trusts the proxy's `X-Forwarded-*` headers. Two examples:
+Backroom listens on port 8080 over plain HTTP. Put a reverse proxy in front of it that handles TLS. Out of the box the port only answers on the machine it runs on, so the proxy is the only way in. Two examples:
 
 **Caddy** fetches and renews a certificate by itself:
 
@@ -60,7 +60,10 @@ server {
 }
 ```
 
-When the proxy runs on the same machine, change the port line in `docker-compose.yml` to `"127.0.0.1:${BACKROOM_PORT:-8080}:8080"` so Backroom can't be reached around it.
+**When the proxy runs on another machine**, set two things in `.env`:
+
+- `BACKROOM_BIND=0.0.0.0` opens the port to the network. Firewall it so only the proxy can reach it.
+- `BACKROOM_TRUSTED_PROXIES` is the proxy's address. Backroom believes the visitor address in `X-Forwarded-For` only when it comes from here, and uses it to limit sign-in attempts. Never set it to `*`, or visitors can pretend to be anyone.
 
 ## 3. Create the first admin
 
@@ -93,7 +96,29 @@ BACKROOM_IMAP_USER=servicedesk@example.com
 BACKROOM_IMAP_PASSWORD=...
 ```
 
+### Replies from IT staff by email
+
+Anyone can put any address in the From line of an email. So Backroom only sends a staff reply on to the requester when your mail server vouches for the sender. Your server writes its verdict in a header called `Authentication-Results`. Open a received email's source, find that header, and copy the name it starts with:
+
+```
+BACKROOM_IMAP_AUTHSERV_ID=mx.google.com
+```
+
+Some servers, such as Microsoft 365, leave the name out. Set `*` for those, which believes the top header whoever wrote it. Only do that if your server always adds one of its own. Your domain also needs a DMARC record.
+
+Until this is set, or when a check fails, a staff reply by email is kept as an internal note marked as unverified. Employees replying to their own tickets aren't affected.
+
+Out-of-office replies and bounces are ignored. Alerts and mailing-list mail still become tickets, but get no "We've got it" email back, and one address gets at most five of those an hour. That stops two mailboxes from answering each other for ever.
+
 Restart after changing `.env`: `docker compose up -d`.
+
+## If you forget your password
+
+An admin can set a new password for anyone under **People**. If you are the only admin, set it from the server:
+
+```
+docker compose exec web python -m backroom.reset_password you@example.com
+```
 
 ## Everything else in `.env`
 
@@ -106,7 +131,7 @@ Restart after changing `.env`: `docker compose up -d`.
 
 ## Security notes
 
-- Passwords are hashed with Argon2. Sign-ins lock for 15 minutes after repeated failures.
+- Passwords are hashed with Argon2. Sign-ins lock for 15 minutes after 10 failures for one account from one address, 50 for one account from anywhere, or 100 from one address.
 - Sessions use an HttpOnly cookie with a CSRF check on every change. API keys are stored hashed and shown once.
 - Every change to records is written to the audit log, which auditors can read but nobody can edit.
 - Attachments are served with a strict content policy, and only images, PDFs and plain text open in the browser. Everything else downloads.

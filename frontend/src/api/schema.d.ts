@@ -2471,6 +2471,15 @@ export interface components {
             } | null;
             /** Request Id */
             request_id: string | null;
+            /**
+             * Names
+             * @description Readable names for the ids in before and after, by field.
+             */
+            names?: {
+                [key: string]: {
+                    [key: string]: string;
+                };
+            };
         };
         /** Body_import_items_api_v1_imports_items_post */
         Body_import_items_api_v1_imports_items_post: {
@@ -4134,6 +4143,12 @@ export interface components {
              * @default PHP
              */
             currency: string;
+            /**
+             * Starter
+             * @description Also add a Service Desk group, categories and request forms.
+             * @default false
+             */
+            starter: boolean;
         };
         /** SetupStatus */
         SetupStatus: {

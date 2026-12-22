@@ -687,7 +687,7 @@ function Webhooks() {
         </Empty>
       ) : null}
       {list.length ? (
-        <table className="table">
+        <div className="table-wrap"><table className="table">
           <thead>
             <tr>
               <th>Name</th>
@@ -744,7 +744,7 @@ function Webhooks() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       ) : null}
       {editing ? (
         <HookEditor

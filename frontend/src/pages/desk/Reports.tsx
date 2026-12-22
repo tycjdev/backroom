@@ -146,7 +146,7 @@ export default function Reports() {
             <div className="panel__body">
               {asTable ? (
                 <div className="table-scroll">
-                  <table className="table">
+                  <div className="table-wrap"><table className="table">
                     <thead>
                       <tr>
                         <th>Day</th>
@@ -163,7 +163,7 @@ export default function Reports() {
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </table></div>
                 </div>
               ) : (
                 <Lines
@@ -182,7 +182,7 @@ export default function Reports() {
               <div className="panel__head">
                 <h2>Targets by priority</h2>
               </div>
-              <table className="table">
+              <div className="table-wrap"><table className="table">
                 <thead>
                   <tr>
                     <th>Priority</th>
@@ -214,7 +214,7 @@ export default function Reports() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             </section>
             <section className="panel">
               <div className="panel__head">
@@ -236,7 +236,7 @@ export default function Reports() {
             </div>
             {r.backlog.length ? (
               <div className="table-scroll">
-                <table className="table">
+                <div className="table-wrap"><table className="table">
                   <thead>
                     <tr>
                       <th>Group</th>
@@ -266,7 +266,7 @@ export default function Reports() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </table></div>
               </div>
             ) : (
               <div className="panel__body muted">No open tickets.</div>
@@ -303,7 +303,7 @@ export default function Reports() {
                 <h2>Resolved by</h2>
               </div>
               {r.agents.length ? (
-                <table className="table">
+                <div className="table-wrap"><table className="table">
                   <thead>
                     <tr>
                       <th>Person</th>
@@ -320,7 +320,7 @@ export default function Reports() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </table></div>
               ) : (
                 <div className="panel__body muted">Nothing resolved in this period.</div>
               )}

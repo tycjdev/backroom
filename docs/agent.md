@@ -49,7 +49,7 @@ To roll it out to many machines, push the same command with Intune, Group Policy
 
 ### Unsigned builds
 
-The binaries aren't code-signed yet. Windows SmartScreen and macOS Gatekeeper may warn about them when run by hand; the install scripts above don't trigger those warnings. Each release lists SHA-256 checksums in `backroom-agent-SHA256SUMS`, served next to the binaries.
+The binaries aren't code-signed yet. Windows SmartScreen and macOS Gatekeeper may warn about them when run by hand; the install scripts above don't trigger those warnings. Each release lists SHA-256 checksums in `backroom-agent-SHA256SUMS`, served next to the binaries. The install scripts check every download against that list and stop if anything differs. The list comes from the same server, so it catches damaged files; it is HTTPS that stops someone on the network from swapping them. That is why the scripts refuse a plain `http://` address unless you add `--allow-http` (`-AllowHttp` on Windows).
 
 ## Removing it
 

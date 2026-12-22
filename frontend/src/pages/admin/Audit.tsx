@@ -2,18 +2,27 @@ import { ClockCounterClockwise } from "@phosphor-icons/react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { get, type Page, type Schemas } from "../../api/client";
-import { ago, dateTime } from "../../lib/format";
+import { ago, date, dateTime } from "../../lib/format";
 import { Avatar, Badge, Button, Empty, ErrorNote, PageHead, Select, SkeletonRows, Tip } from "../../ui";
 
 type Entry = Schemas["AuditOut"];
 
 const ENTITIES = ["user", "group", "department", "settings", "api_key", "system"];
 
-function Value({ v }: { v: unknown }) {
+/** Dates come back as ISO text and choices as code words. Both read better as plain words. */
+function plain(v: unknown): string {
+  const s = String(v);
+  if (/^\d{4}-\d\d-\d\dT/.test(s)) return dateTime(s);
+  if (/^\d{4}-\d\d-\d\d$/.test(s)) return date(s);
+  return /^[a-z]+(_[a-z]+)+$/.test(s) ? s.replace(/_/g, " ") : s;
+}
+
+function Value({ v, names }: { v: unknown; names?: Record<string, string> }) {
   if (v === null || v === undefined || v === "") return <span className="faint">empty</span>;
   if (Array.isArray(v)) return <span>{v.length ? v.join(", ") : <span className="faint">none</span>}</span>;
   if (typeof v === "object") return <span className="mono">{JSON.stringify(v)}</span>;
-  return <span>{String(v)}</span>;
+  if (typeof v === "boolean") return <span>{v ? "yes" : "no"}</span>;
+  return <span>{names?.[String(v)] ?? plain(v)}</span>;
 }
 
 export function ChangeList({ entry }: { entry: Entry }) {
@@ -23,13 +32,13 @@ export function ChangeList({ entry }: { entry: Entry }) {
     <dl className="changes">
       {keys.map((k) => (
         <div key={k} className="changes__row">
-          <dt>{k.replace(/_/g, " ")}</dt>
+          <dt>{k.replace(/_id$/, "").replace(/^ci$/, "item").replace(/_/g, " ")}</dt>
           <dd>
             <span className="changes__old">
-              <Value v={entry.before?.[k]} />
+              <Value v={entry.before?.[k]} names={entry.names?.[k]} />
             </span>
             <span className="changes__arrow">→</span>
-            <Value v={entry.after?.[k]} />
+            <Value v={entry.after?.[k]} names={entry.names?.[k]} />
           </dd>
         </div>
       ))}
@@ -62,7 +71,7 @@ export default function Audit() {
           <span className="muted num">{list.data ? `${list.data.total} entries` : ""}</span>
         </div>
         {list.error ? <ErrorNote error={list.error} /> : null}
-        <table className="table">
+        <div className="table-wrap"><table className="table">
           <thead>
             <tr>
               <th style={{ width: 160 }}>When</th>
@@ -99,7 +108,7 @@ export default function Audit() {
               ))}
             </tbody>
           )}
-        </table>
+        </table></div>
         {list.data?.items.length === 0 ? <Empty icon={<ClockCounterClockwise size={28} />} title="Nothing recorded yet" /> : null}
         {list.data?.next_cursor || cursor ? (
           <div className="panel__foot">

@@ -250,7 +250,7 @@ function History({ ci }: { ci: CI }) {
             <h2>Who had it</h2>
           </div>
           {assignments.data?.length === 0 ? <Empty title="Never checked out" /> : null}
-          <table className="table">
+          <div className="table-wrap"><table className="table">
             <tbody>
               {assignments.data?.map((a) => (
                 <tr key={a.id}>
@@ -268,7 +268,7 @@ function History({ ci }: { ci: CI }) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </section>
       ) : null}
       <section className="panel">
@@ -299,7 +299,7 @@ function Seats({ ci }: { ci: CI }) {
         <h2>Licences on this device</h2>
       </div>
       {seats.data?.length === 0 ? <Empty title="No device licences">Per-device licence seats given to this device appear here.</Empty> : null}
-      <table className="table">
+      <div className="table-wrap"><table className="table">
         <tbody>
           {seats.data?.map((s) => (
             <tr key={s.seat_id}>
@@ -312,7 +312,7 @@ function Seats({ ci }: { ci: CI }) {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </section>
   );
 }
@@ -347,7 +347,7 @@ export default function ItemDetail() {
           <div className="row" style={{ gap: 12 }}>
             <h1>{ci.name}</h1>
             <StatusBadge status={ci.status} />
-            {ci.criticality ? <Badge tone={CRITICALITY[ci.criticality].tone}>{CRITICALITY[ci.criticality].label} criticality</Badge> : null}
+            {ci.criticality ? <Badge tone={CRITICALITY[ci.criticality].tone}>{ci.criticality === "critical" ? "Critical to the business" : `${CRITICALITY[ci.criticality].label} importance`}</Badge> : null}
           </div>
           <div className="row muted" style={{ marginTop: 6, gap: 12 }}>
             {ci.tag ? <span className="tag">{ci.tag}</span> : null}
@@ -456,6 +456,7 @@ export default function ItemDetail() {
                   </dl>
                 </div>
               </section>
+              {hw ? null : <Relationships ci={ci} />}
               {hw ? <AgentFacts facts={ci.facts as never} lastSeen={ci.last_seen_at} /> : null}
             </Tabs.Content>
             <Tabs.Content value="links">
@@ -496,7 +497,7 @@ export default function ItemDetail() {
                 <div className="muted" style={{ fontSize: "var(--text-sm)" }}>Since {date(open.checked_out_at)}</div>
               </div>
             ) : (
-              <div className="muted">{hw ? "Nobody. It's in stock." : "No owner set"}</div>
+              <div className="muted">{!hw ? "No owner set" : ci.status === "in_stock" ? "Nobody. It's in stock." : ci.location ? `Shared, at ${ci.location.name}` : "Nobody"}</div>
             )}
             {open && open.user && !open.acknowledged_at ? <div className="side-card__note">Waiting for them to confirm they have it.</div> : null}
           </section>
