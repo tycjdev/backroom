@@ -95,8 +95,8 @@ def test_waiting_pauses_the_clock_and_reply_reopens(team, db):
     agent.patch(f"{API}/tickets/{t['number']}", json={"status": "waiting_on_requester"})
     got = agent.get(f"{API}/tickets/{t['number']}").json()
     assert got["sla_paused_at"] is not None
-    # pretend we waited two business days
-    db.execute(update(Ticket).where(Ticket.number == t["number"]).values(sla_paused_at=desk.now() - timedelta(days=2)))
+    # pretend we waited a week: two days can be a weekend, when the clock rightly stands still
+    db.execute(update(Ticket).where(Ticket.number == t["number"]).values(sla_paused_at=desk.now() - timedelta(days=7)))
     db.commit()
     before = got["resolve_due_at"]
     team["emp"].post(f"{API}/tickets/{t['number']}/events", json={"body": "Tried it, still dead."})
